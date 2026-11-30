@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مطعم ابو الغول</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a0a0a;color:#fff;font-family:system-ui;max-width:460px;margin:auto}
+nav{display:flex;background:#111;position:sticky;top:0;z-index:99;padding:6px;gap:6px;overflow:auto}
+nav button{flex:1;padding:14px 6px;border:0;border-radius:12px;background:#1e1e1e;color:#999;font-weight:bold;font-size:13px;white-space:nowrap}
+nav button.active{background:#ffaa00;color:#000}
+.page{display:none;padding:16px}
+.page.active{display:block}
+.card{background:#141414;border:1px solid #222;border-radius:20px;padding:18px;margin:12px 0}
+.btn{width:100%;padding:16px;border:0;border-radius:14px;background:#ffaa00;color:#000;font-weight:bold;font-size:16px;margin-top:10px;cursor:pointer}
+.btn-dark{background:#222;color:#fff;border:1px solid #333}
+.btn-green{background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff}
+.btn-red{background:#7f1d1d;color:#fff}
+.menu-item{display:flex;justify-content:space-between;padding:16px 0;border-bottom:1px solid #222;align-items:center}
+.price{color:#ffaa00;font-weight:bold;font-size:18px}
+a{color:#ffaa00;text-decoration:none}
+input,textarea,select{width:100%;padding:14px;border-radius:12px;border:1px solid #333;background:#000;color:#fff;margin:7px 0}
+.admin-box{background:#0f0f0f;border:1px solid #ffaa00;border-radius:16px;padding:14px;margin:10px 0}
+.label{font-size:11px;color:#ffaa00;margin-top:8px;display:block}
+.row{display:flex;gap:6px}
+.row input{flex:1}
+.log{background:#000;border:1px solid #333;border-radius:8px;padding:8px;font-size:11px;color:#22c55e;min-height:30px;margin:6px 0}
+</style>
+</head>
+<body>
+<nav>
+<button id="b1" class="active" onclick="go(1)">🏠 الرئيسية</button>
+<button id="b2" onclick="go(2)">📋 المنيو</button>
+<button id="b3" onclick="go(3)">📞 اتصل بنا</button>
+<button id="b4" onclick="go(4)">🔒 ادمن</button>
+</nav>
+
+<!-- 1 الرئيسية -->
+<div id="p1" class="page active">
+<div class="card" style="text-align:center;padding:30px 18px">
+<div id="logoView" style="font-size:50px;margin:10px 0">👨‍🍳</div>
+<h1 style="color:#ffaa00;margin:0" id="nameView">🍔 مطعم ابو الغول 🍕</h1>
+<p style="color:#888" id="sloganView">أحلى أكل في قنا - الشيخ يوسف</p>
+<p style="color:#aaa" id="descView">طعم أصيل.. جودة عالية.. توصيل سريع</p>
+<button class="btn" onclick="go(2)">شوف المنيو 📋</button>
+<button class="btn" style="background:#222;color:#fff" onclick="go(3)">اطلب دلوقتي 📞</button>
+</div>
+<div class="card">
+<h3>🔥 عروض اليوم</h3>
+<div id="offersView" style="color:#aaa"></div>
+</div>
+</div>
+
+<!-- 2 المنيو -->
+<div id="p2" class="page">
+<h2>📋 منيو <span id="menuNameView">مطعم ابو الغول</span></h2>
+<div class="card" id="menuView"></div>
+</div>
+
+<!-- 3 اتصل بنا -->
+<div id="p3" class="page">
+<h2>📞 معلومات الاتصال</h2>
+<div class="card" id="contactView"></div>
+<div class="card">
+<h3>📩 ابعت طلبك</h3>
+<input id="n" placeholder="اسمك">
+<input id="a" placeholder="عنوانك">
+<textarea id="m" rows="4" placeholder="طلبك ايه؟"></textarea>
+<button class="btn" onclick="send()">إرسال الطلب واتساب</button>
+</div>
+</div>
+
+<!-- 4 ادمن -->
+<div id="p4" class="page">
+<div id="adminLogin">
+<h2 style="text-align:center;color:#ffaa00">🔒 دخول الادمن</h2>
+<input id="adminPass" type="password" placeholder="الباسورد 1234">
+<button class="btn" onclick="adminLogin()">دخول</button>
+<p style="text-align:center;font-size:11px;color:#666;margin-top:10px">افتراضي: 1234 - تقدر تغيره جوه</p>
+</div>
+
+<div id="adminPanel" style="display:none">
+
+<div class="admin-box">
+<h3 style="color:#ffaa00;text-align:center">⚡ Start.bat + ربط الهارد</h3>
+<button class="btn btn-green" onclick="connectHard()">📁 اربط الهارد من الادمن</button>
+<div id="hardLog" class="log">جاهز...</div>
+<button class="btn btn-dark" onclick="downloadBat()">⬇️ تحميل Start.bat</button>
+</div>
+
+<div class="admin-box">
+<h3 style="color:#ffaa00">🎨 اللوجو والاسم</h3>
+<span class="label">اسم المطعم</span>
+<input id="editName" placeholder="مطعم ابو الغول">
+<span class="label">اللوجو (ايموجي او رابط صورة)</span>
+<input id="editLogo" placeholder="👨‍🍳 او https://...">
+<span class="label">الشعار الصغير</span>
+<input id="editSlogan" placeholder="أحلى أكل في قنا">
+<span class="label">الوصف</span>
+<input id="editDesc" placeholder="طعم أصيل..">
+<button class="btn" onclick="saveBranding()">💾 حفظ اللوجو والاسم</button>
+</div>
+
+<div class="admin-box">
+<h3 style="color:#ffaa00">🔥 العروض</h3>
+<textarea id="editOffers" rows="4" placeholder="كل عرض في سطر"></textarea>
+<button class="btn" onclick="saveOffers()">💾 حفظ العروض</button>
+</div>
+
+<div class="admin-box">
+<h3 style="color:#ffaa00">📋 تعديل المنيو</h3>
+<div id="adminMenuList"></div>
+<div style="background:#000;padding:12px;border-radius:12px;margin-top:10px">
+<h4>➕ اضافة صنف جديد</h4>
+<input id="newItemName" placeholder="اسم الصنف - مثلا 🍔 برجر">
+<input id="newItemDesc" placeholder="الوصف - مثلا لحم بلدي">
+<input id="newItemPrice" placeholder="السعر - مثلا 120ج" type="text">
+<button class="btn btn-green" onclick="addMenuItem()">➕ اضافة للمنيو</button>
+</div>
+</div>
+
+<div class="admin-box">
+<h3 style="color:#ffaa00">📞 معلومات الاتصال</h3>
+<span class="label">العنوان</span>
+<input id="editAddress" placeholder="الشيخ يوسف - قنا">
+<span class="label">رقم التليفون</span>
+<input id="editPhone" placeholder="01024475965">
+<span class="label">رقم واتساب (بدون صفر - 2010...)</span>
+<input id="editWhatsapp" placeholder="201024475965">
+<span class="label">المواعيد</span>
+<input id="editHours" placeholder="يوميا من 11 صباحا لـ 2">
+<button class="btn" onclick="saveContact()">💾 حفظ معلومات الاتصال</button>
+</div>
+
+<div class="admin-box" style="border-color:#22c55e">
+<h3 style="color:#22c55e">🔑 تغيير الرقم السري للادمن</h3>
+<input id="oldPass" type="password" placeholder="الباسورد القديم">
+<input id="newPass" type="password" placeholder="الباسورد الجديد">
+<input id="confPass" type="password" placeholder="تأكيد الجديد">
+<button class="btn btn-green" onclick="changePass()">💾 تغيير الباسورد</button>
+</div>
+
+<button class="btn btn-dark" onclick="adminLogout()">🚪 خروج ادمن</button>
+<button class="btn btn-red" onclick="if(confirm('تمسح كل البيانات؟')){localStorage.clear();location.reload();}">🗑️ مسح كل الداتا</button>
+
+</div>
+</div>
+
+<script>
+let DB_KEY='abouelghol_db';
+let defaultDB={
+ name:'🍔 مطعم ابو الغول 🍕',
+ logo:'👨‍🍳',
+ slogan:'أحلى أكل في قنا - الشيخ يوسف',
+ desc:'طعم أصيل.. جودة عالية.. توصيل سريع',
+ offers:['وجبة كاملة + بيبسي بـ 120 جنيه','توصيل مجاني داخل الشيخ يوسف','خصم 10% للطلبات فوق 300 جنيه'],
+ menu:[
+  {name:'🍔 برجر لحم',desc:'لحم بلدي + بطاطس + بيبسي',price:'120ج'},
+  {name:'🍗 شاورما فراخ',desc:'فراخ مشوية + تومية',price:'90ج'},
+  {name:'🥙 كريب شاورما',desc:'كريب محشي شاورما وجبنة',price:'85ج'},
+  {name:'🍕 بيتزا وسط',desc:'جميع الأطعمة + جبنة موزاريلا',price:'110ج'},
+  {name:'🍟 بطاطس عائلي',desc:'بطاطس مقلية حجم كبير',price:'45ج'}
+ ],
+ contact:{address:'الشيخ يوسف - قنا', phone:'01024475965', whatsapp:'201024475965', hours:'يوميا من 11 صباحا لـ 2 بعد منتصف الليل'},
+ adminPass:'1234'
+};
+let db=JSON.parse(localStorage.getItem(DB_KEY)||JSON.stringify(defaultDB));
+let hardHandle=null;
+
+function save(){ localStorage.setItem(DB_KEY, JSON.stringify(db)); renderAll(); }
+function renderAll(){
+ document.getElementById('nameView').innerText=db.name;
+ document.getElementById('menuNameView').innerText=db.name.replace(/🍔|🍕|🍔/g,'').trim();
+ document.getElementById('sloganView').innerText=db.slogan;
+ document.getElementById('descView').innerText=db.desc;
+ document.getElementById('logoView').innerText=db.logo.startsWith('http')? '': db.logo;
+ if(db.logo.startsWith('http')){ document.getElementById('logoView').innerHTML='<img src="'+db.logo+'" style="width:80px;height:80px;border-radius:50%;object-fit:cover">'; }
+ document.getElementById('offersView').innerHTML=db.offers.map(o=>'• '+o).join('<br>');
+ document.getElementById('menuView').innerHTML=db.menu.map(m=>`<div class="menu-item"><div><b>${m.name}</b><br><small style="color:#888">${m.desc}</small></div><div class="price">${m.price}</div></div>`).join('')+`<button class="btn" onclick="window.open('https://wa.me/${db.contact.whatsapp}?text=السلام عليكم عايز اطلب من ${encodeURIComponent(db.name)}','_blank')">اطلب واتساب الآن 🛒</button>`;
+ document.getElementById('contactView').innerHTML=`
+ <p>👨‍🍳 <b>${db.name}</b></p>
+ <p>📍 <b>العنوان:</b> ${db.contact.address}</p>
+ <p>📱 <b>تليفون:</b> <a href="tel:${db.contact.phone}">${db.contact.phone}</a></p>
+ <p>💬 <b>واتساب:</b> <a href="https://wa.me/${db.contact.whatsapp}">اضغط هنا للطلب واتساب</a></p>
+ <p>⏰ <b>المواعيد:</b> ${db.contact.hours}</p>`;
+ // ادمن
+ document.getElementById('editName').value=db.name;
+ document.getElementById('editLogo').value=db.logo;
+ document.getElementById('editSlogan').value=db.slogan;
+ document.getElementById('editDesc').value=db.desc;
+ document.getElementById('editOffers').value=db.offers.join('\n');
+ document.getElementById('editAddress').value=db.contact.address;
+ document.getElementById('editPhone').value=db.contact.phone;
+ document.getElementById('editWhatsapp').value=db.contact.whatsapp;
+ document.getElementById('editHours').value=db.contact.hours;
+ document.getElementById('adminMenuList').innerHTML=db.menu.map((m,i)=>`<div class="menu-item"><div><b>${m.name}</b><br><small style="color:#888">${m.price}</small></div><div><button onclick="delMenu(${i})" style="background:#7f1d1d;color:#fff;border:0;padding:8px 12px;border-radius:8px">حذف</button></div></div>`).join('');
+}
+
+function go(n){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));document.getElementById('p'+n).classList.add('active');document.getElementById('b'+n).classList.add('active')}
+function send(){let name=document.getElementById('n').value;let addr=document.getElementById('a').value;let msg=document.getElementById('m').value;let t=`طلب جديد من ${db.name}%0Aالاسم: ${name}%0Aالعنوان: ${addr}%0Aالطلب: ${msg}`;window.open('https://wa.me/'+db.contact.whatsapp+'?text='+t,'_blank')}
+
+// ادمن
+function adminLogin(){let p=document.getElementById('adminPass').value; if(p===db.adminPass){document.getElementById('adminLogin').style.display='none';document.getElementById('adminPanel').style.display='block';}else alert('باسورد غلط');}
+function adminLogout(){document.getElementById('adminLogin').style.display='block';document.getElementById('adminPanel').style.display='none';}
+function saveBranding(){db.name=document.getElementById('editName').value;db.logo=document.getElementById('editLogo').value;db.slogan=document.getElementById('editSlogan').value;db.desc=document.getElementById('editDesc').value;save();alert('✅ تم حفظ اللوجو والاسم');}
+function saveOffers(){db.offers=document.getElementById('editOffers').value.split('\n').filter(x=>x.trim());save();alert('✅ تم حفظ العروض');}
+function addMenuItem(){let n=document.getElementById('newItemName').value;let d=document.getElementById('newItemDesc').value;let p=document.getElementById('newItemPrice').value;if(!n||!p){alert('اكتب اسم وسعر');return;}db.menu.push({name:n,desc:d,price:p});save();document.getElementById('newItemName').value='';document.getElementById('newItemDesc').value='';document.getElementById('newItemPrice').value='';}
+function delMenu(i){if(confirm('تحذف الصنف؟')){db.menu.splice(i,1);save();}}
+function saveContact(){db.contact.address=document.getElementById('editAddress').value;db.contact.phone=document.getElementById('editPhone').value;db.contact.whatsapp=document.getElementById('editWhatsapp').value;db.contact.hours=document.getElementById('editHours').value;save();alert('✅ تم حفظ معلومات الاتصال');}
+function changePass(){let o=document.getElementById('oldPass').value;let n=document.getElementById('newPass').value;let c=document.getElementById('confPass').value;if(o!==db.adminPass){alert('القديم غلط');return;}if(n.length<4){alert('الجديد قصير');return;}if(n!==c){alert('التأكيد غلط');return;}db.adminPass=n;save();alert('✅ اتغير الباسورد لـ: '+n);document.getElementById('oldPass').value='';document.getElementById('newPass').value='';document.getElementById('confPass').value='';}
+async function connectHard(){let log=document.getElementById('hardLog');try{if(!window.showDirectoryPicker){log.innerText='❌ افتح Chrome على الكمبيوتر';return;}log.innerText='اختار فولدر...';hardHandle=await window.showDirectoryPicker({mode:'readwrite'});let storage;try{await hardHandle.getDirectoryHandle('videos');storage=hardHandle;}catch{storage=await hardHandle.getDirectoryHandle('TikTokStorage',{create:true});}await storage.getDirectoryHandle('videos',{create:true});await storage.getDirectoryHandle('avatars',{create:true});log.innerHTML+='<br>✅ اتربط - videos/ - avatars/';alert('✅ اتربط تمام');}catch(e){log.innerText='❌ '+e.message;}}
+function downloadBat(){let code='@echo off\nif not exist "TikTokStorage" mkdir "TikTokStorage"\nif not exist "TikTokStorage\\videos" mkdir "TikTokStorage\\videos"\nif not exist "TikTokStorage\\avatars" mkdir "TikTokStorage\\avatars"\nif not exist "TikTokStorage\\db.json" echo {} > "TikTokStorage\\db.json"\npause\nstart "" "index.html"';let blob=new Blob([code],{type:'text/plain'});let url=URL.createObjectURL(blob);let a=document.createElement('a');a.href=url;a.download='Start.bat';a.click();}
+
+renderAll();
+</script>
+</body>
+</html>
