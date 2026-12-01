@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>🛩️ لعبه الطياره 🛩️</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Tahoma}
+body{background:#0b1220;display:flex;justify-content:center;color:#fff}
+.app{width:100%;max-width:430px;background:#111b2e;min-height:100vh;padding-bottom:20px}
+.header{background:#1a2744;padding:14px;display:flex;justify-content:space-between;font-weight:bold}
+.tabs{display:flex;background:#0f172a;overflow-x:auto}
+.tab{flex:1;min-width:55px;padding:10px;text-align:center;cursor:pointer;color:#64748b;border-bottom:2px solid transparent;font-size:11px;white-space:nowrap}
+.tab.active{color:#22c55e;border-color:#22c55e;background:#111b2e}
+.section{display:none;padding:14px}
+.section.active{display:block}
+.row-num{background:#f8fafc;color:#000;border-radius:8px;padding:12px;display:flex;justify-content:space-between;align-items:center;font-weight:bold;margin-bottom:10px}
+.input-box label{font-size:13px;color:#94a3b8;display:block;margin:10px 0 5px}
+.input-box input{width:100%;border:1px solid #334155;border-radius:8px;padding:12px;font-size:16px;background:#0f172a;color:#fff}
+.quick{display:flex;gap:6px;margin:10px 0}
+.quick button{flex:1;padding:10px;border:1px solid #334155;background:#0f172a;color:#fff;border-radius:6px;font-weight:bold;font-size:13px}
+.quick button.active{background:#e60000;border-color:#e60000}
+.btn-confirm{width:100%;background:#22c55e;color:#fff;border:none;border-radius:8px;padding:14px;font-weight:bold;margin-top:10px;cursor:pointer;font-size:15px}
+.btn-with{background:#f59e0b;color:#000}
+.bal-box{background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:12px;display:flex;justify-content:space-between;margin-bottom:10px}
+.game-area{height:260px;background:radial-gradient(circle at 20% 80%,#1a2744,#0b1220);position:relative;overflow:hidden;border-radius:10px;border:1px solid #1e293b}
+#plane{position:absolute;left:10%;bottom:30%;font-size:36px;z-index:2}
+#line{position:absolute;left:0;bottom:30%;height:3px;background:linear-gradient(90deg,#e60000,#fbbf24);width:10%}
+.multiplier{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:50px;font-weight:bold;color:#fbbf24;text-shadow:0 0 15px #fbbf24}
+#crashText{position:absolute;top:15%;left:50%;transform:translateX(-50%);background:#7f1d1d;padding:8px 12px;border-radius:8px;display:none;text-align:center;font-size:13px;z-index:5;line-height:1.4}
+.btn{width:100%;padding:13px;border:none;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer}
+.btn-bet{background:#22c55e;color:#fff}
+.btn-cash{background:#fbbf24;color:#000;display:none}
+.log{margin-top:10px;background:#0f172a;border-radius:8px;padding:8px;font-size:11px;color:#94a3b8;max-height:110px;overflow-y:auto;line-height:1.7}
+.leader-card{background:linear-gradient(90deg,#0f172a,#1a2744);border:1px solid #334155;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.rank{width:36px;height:36px;border-radius:50%;display:flex;justify-content:center;align-items:center;font-weight:bold}
+.rank-1{background:gold;color:#000}.rank-2{background:#c0c0c0;color:#000}.rank-3{background:#cd7f32;color:#fff}.rank-other{background:#334155;color:#fff}
+.leader-info{flex:1;margin:0 10px}.leader-name{font-weight:bold;font-size:14px}.leader-detail{font-size:11px;color:#94a3b8}.leader-score{color:#22c55e;font-weight:bold}
+.pending-card{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px;margin-bottom:8px;font-size:13px}
+.stat{display:flex;gap:6px;margin:10px 0}.stat div{flex:1;background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:10px;text-align:center}
+.stat b{color:#22c55e;font-size:16px;display:block}
+.passWrap{position:relative;width:100%;margin:6px 0}
+.passWrap input{width:100% !important;padding:14px 44px 14px 12px !important;text-align:center !important;letter-spacing:4px !important;background:#0f172a !important;color:#fff !important;border:1px solid #334155 !important;border-radius:8px !important}
+.eyeBtn{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:#1a2744;border:1px solid #334155;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px}
+select{width:100%;padding:12px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #334155;margin:6px 0}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="header"><span>🛩️ لعبه طياره</span><span style="color:#22c55e">رصيدك: <b id="globalBal">0</b> EGP</span></div>
+<div class="tabs">
+<div class="tab active" data-t="dep">💰 إيداع</div>
+<div class="tab" data-t="with">💸 سحب</div>
+<div class="tab" data-t="game">✈️ طيارة</div>
+<div class="tab" data-t="top">🏆 توب</div>
+<div class="tab" data-t="admin">🔒 إدارة</div>
+</div>
+
+<div class="section active" id="sec-dep">
+<div class="row-num"><div><span id="cashNumber">01024475965</span> <small style="color:#666"> فودافون كاش</small></div><div style="cursor:pointer" id="copyCash">📋 نسخ</div></div>
+<div class="input-box">
+<label>اكتب اسمك</label><input id="playerName" type="text" placeholder="مثلا: محمد عادل">
+<label>المبلغ</label><input id="amount" type="number" value="100">
+<div class="quick"><button data-v="50">50</button><button data-v="100">100</button><button data-v="200">200</button><button data-v="500">500</button></div>
+<label>رقمك اللي حولت منه</label><input id="senderNum" type="tel" placeholder="01xxxxxxxxx">
+</div>
+<button class="btn-confirm" id="confirmBtn">📤  طلب إيداع</button>
+<div id="pendingInfo" style="margin-top:10px;font-size:12px;color:#fbbf24;text-align:center"></div>
+</div>
+
+<div class="section" id="sec-with">
+<div class="bal-box"><span>رصيدك القابل للسحب</span><b id="withBal">0 EGP</b></div>
+<div class="input-box">
+<label>المبلغ اللي عايز تسحبه (اقل سحب 200)</label><input id="withAmount" type="number" value="100">
+<div class="quick"><button onclick="document.getElementById('withAmount').value=50">50</button><button onclick="document.getElementById('withAmount').value=100">100</button><button onclick="document.getElementById('withAmount').value=200">200</button><button onclick="document.getElementById('withAmount').value=500">500</button></div>
+<label>رقم فودافون كاش اللي هتستلم عليه</label><input id="withNumber" type="tel" placeholder="01xxxxxxxxx">
+<label>اسمك للتأكيد</label><input id="withName" type="text" placeholder="مثلا احمد مدحت">
+</div>
+<button class="btn-confirm btn-with" id="withBtn">💸 طلب سحب الآن</button>
+<div id="withInfo" style="margin-top:10px;font-size:12px;color:#fbbf24;text-align:center"></div>
+</div>
+
+<div class="section" id="sec-game">
+<div class="bal-box"><span>رصيدك الفعلي</span><b id="gameBal">0 EGP</b></div>
+<div class="game-area"><div id="line"></div><div id="plane">✈️</div><div class="multiplier" id="mult">1.00x</div><div id="crashText"></div></div>
+<div style="padding:10px 0">
+<input id="betAmount" type="number" value="50" style="width:100%;padding:12px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;text-align:center;margin-bottom:10px">
+<button class="btn btn-bet" id="betBtn">💣  ابدٱ  </button>
+<button class="btn btn-cash" id="cashBtn">💸 اسحب الآن - <span id="cashMult">1.00x</span></button>
+<div class="log" id="log">السجل:<br></div>
+</div>
+</div>
+
+<div class="section" id="sec-top">
+<div style="text-align:center;padding:10px 0"><div style="font-size:30px">🏆</div><h3 style="color:#fbbf24">الفائزين - أعلى 5</h3></div>
+<div id="topList"></div>
+</div>
+
+<div class="section" id="sec-admin">
+<div id="adminLogin">
+<label style="font-size:13px;color:#94a3b8">الإدارة - الرقم السري 1234</label>
+<div class="passWrap" style="margin:10px 0">
+<input id="adminPass" type="password" placeholder="1234">
+<div class="eyeBtn" onclick="toggleEye('adminPass',this)">👁️</div>
+</div>
+<button onclick="checkAdmin()" style="width:100%;padding:12px;background:#3b82f6;color:#fff;border:none;border-radius:8px;font-weight:bold">🔑 دخول الادمن - 1234</button>
+</div>
+
+<div id="adminPanel" style="display:none">
+<div class="stat">
+<div><b id="statBal">0</b><span style="font-size:10px;color:#888">رصيد اللاعب</span></div>
+<div><b id="statDep">0</b><span style="font-size:10px;color:#888">ايداعات</span></div>
+<div><b id="statWith">0</b><span style="font-size:10px;color:#888">سحوبات</span></div>
+</div>
+
+<!-- تحكم الأدمن في انفجار الطيارة - جديد -->
+<div style="margin-top:15px;background:linear-gradient(135deg,#2a0f0f,#111b2e);border:2px solid #e60000;border-radius:12px;padding:12px">
+<h4 style="color:#fbbf24;margin-bottom:8px">💥 تحكم الأدمن في انفجار الطيارة</h4>
+<p style="font-size:12px;color:#94a3b8">الوضع الحالي: <b id="crashModeLabel" style="color:#22c55e">عشوائي</b></p>
+<p style="font-size:12px;color:#94a3b8">الجولة الجاية هتفرقع عند: <b id="nextCrashLabel" style="color:#fbbf24">عشوائي</b></p>
+<label style="font-size:11px;color:#94a3b8">وضع الانفجار:</label>
+<select id="crashModeSelect">
+<option value="random">🎲 عشوائي - زي الأول</option>
+<option value="fixed">🎯 ثابت - نفس الرقم كل مرة</option>
+<option value="next">⏭️ الجولة الجاية بس</option>
+</select>
+<label style="font-size:11px;color:#94a3b8">الطيارة تفرقع عند كام؟ (مثال 1.10)</label>
+<input id="crashValueInput" type="number" step="0.1" min="1" max="10" placeholder="مثال: 1.20" style="width:100%;padding:12px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #334155">
+<div style="display:flex;gap:6px;margin-top:8px">
+<button onclick="setCrashQuick(1.10)" style="flex:1;padding:10px;background:#7f1d1d;color:#fff;border:none;border-radius:6px;font-weight:bold">فرقع بدري 1.10x</button>
+<button onclick="setCrashQuick(1.50)" style="flex:1;padding:10px;background:#f59e0b;color:#000;border:none;border-radius:6px;font-weight:bold">متوسط 1.50x</button>
+<button onclick="setCrashQuick(2.50)" style="flex:1;padding:10px;background:#22c55e;color:#fff;border:none;border-radius:6px;font-weight:bold">سيبه يكسب 2.50x</button>
+</div>
+<button onclick="saveCrashControl()" style="width:100%;padding:12px;background:#e60000;color:#fff;border:none;border-radius:8px;font-weight:bold;margin-top:8px">💾 حفظ تحكم الانفجار</button>
+<button onclick="resetCrashControl()" style="width:100%;padding:10px;background:#1e293b;color:#94a3b8;border:none;border-radius:8px;margin-top:6px;font-size:12px">🔄 رجع عشوائي</button>
+<div style="font-size:11px;color:#64748b;margin-top:6px;line-height:1.6">• <b>عشوائي:</b> الطيارة بتفرقع لوحدها<br>• <b>ثابت:</b> كل الجولات هتفرقع عند نفس الرقم اللي هتكتبه<br>• <b>الجولة الجاية بس:</b> الجولة الجاية بس هتفرقع عند الرقم، وبعدها ترجع عشوائي</div>
+</div>
+
+<!-- خانة تغيير الرقم السري - جوه الادمن - باسورد 1234 -->
+<div style="margin-top:15px;background:linear-gradient(135deg,#1a0f0f,#111b2e);border:2px solid #22c55e;border-radius:12px;padding:12px">
+<h4 style="color:#22c55e;margin-bottom:8px">🔑 تغيير الرقم السري للادمن</h4>
+<p style="font-size:11px;color:#64748b;margin-bottom:6px">الحالي: <span id="curPassLabel">••••</span> <button onclick="toggleCurPass()" style="background:transparent;border:none;color:#22c55e;text-decoration:underline;font-size:11px">👁️ اظهار</button></p>
+<label style="font-size:11px;color:#94a3b8">القديم:</label>
+<div class="passWrap"><input id="oldAdminPass" type="password" placeholder="1234"><div class="eyeBtn" onclick="toggleEye('oldAdminPass',this)">👁️</div></div>
+<label style="font-size:11px;color:#94a3b8">الجديد:</label>
+<div class="passWrap"><input id="newAdminPass" type="password" placeholder="الجديد"><div class="eyeBtn" onclick="toggleEye('newAdminPass',this)">👁️</div></div>
+<label style="font-size:11px;color:#94a3b8">تأكيد الجديد:</label>
+<div class="passWrap"><input id="confirmAdminPass" type="password" placeholder="تأكيد"><div class="eyeBtn" onclick="toggleEye('confirmAdminPass',this)">👁️</div></div>
+<button onclick="changeAdminPass()" style="width:100%;padding:12px;background:#22c55e;color:#000;border:none;border-radius:8px;font-weight:bold;margin-top:8px">💾 حفظ الباسورد الجديد - دائم</button>
+</div>
+
+<h4 style="margin-top:15px">💰 إيداعات معلقة: <span id="pendingCount">0</span></h4><div id="pendingList"></div>
+<h4 style="margin-top:15px">💸 سحوبات معلقة: <span id="withPendingCount">0</span></h4><div id="withPendingList"></div>
+<div style="margin-top:15px;background:#0f172a;border-radius:8px;padding:10px">
+<label style="font-size:12px;color:#94a3b8">تعديل رصيد يدوي</label>
+<input id="manualAmount" type="number" placeholder="100 او -50">
+<button onclick="manualAdd()" style="width:100%;padding:10px;background:#22c55e;color:#fff;border:none;border-radius:6px;margin-top:6px;font-weight:bold">تعديل الرصيد</button>
+<button onclick="if(confirm('تمسح كل حاجة؟')){localStorage.clear();location.reload();}" style="width:100%;padding:8px;background:none;border:1px dashed #7f1d1d;color:#7f1d1d;border-radius:6px;margin-top:6px;font-size:11px">تصفير كل الداتا</button>
+<button onclick="logoutAdmin()" style="width:100%;padding:8px;background:#1e293b;color:#94a3b8;border:none;border-radius:6px;margin-top:6px;font-size:11px">خروج ادمن</button>
+</div>
+<h4 style="margin-top:15px">آخر العمليات</h4><div id="approvedList" style="font-size:11px;color:#64748b"></div>
+</div>
+</div>
+
+</div>
+<script>
+const FIXED_RECEIVER="01024475965"; const FIXED_WA="201024475965"; 
+const ADMIN_PASS_KEY="plane_admin_pass_v2";
+function getAdminPass(){return localStorage.getItem(ADMIN_PASS_KEY)||"1234";}
+let ADMIN_PASSWORD=getAdminPass();
+
+// تحكم الانفجار - الأدمن
+const CRASH_KEY="plane_crash_control_v1";
+function getCrashControl(){ try{return JSON.parse(localStorage.getItem(CRASH_KEY)||'{"mode":"random","value":1.5}')}catch(e){return {mode:"random",value:1.5}} }
+function saveCrashControlData(c){ localStorage.setItem(CRASH_KEY, JSON.stringify(c)); updateCrashLabels(); }
+function updateCrashLabels(){
+  let c=getCrashControl();
+  let modeTxt = c.mode=="fixed" ? "ثابت 🎯" : c.mode=="next" ? "الجولة الجاية بس ⏭️" : "عشوائي 🎲";
+  let nextTxt = c.mode=="random" ? "عشوائي" : c.value+"x";
+  if(document.getElementById('crashModeLabel')) document.getElementById('crashModeLabel').innerText=modeTxt;
+  if(document.getElementById('nextCrashLabel')) document.getElementById('nextCrashLabel').innerText=nextTxt;
+  if(document.getElementById('crashModeSelect')) document.getElementById('crashModeSelect').value=c.mode;
+  if(document.getElementById('crashValueInput')) document.getElementById('crashValueInput').value=c.value;
+}
+function setCrashQuick(v){ document.getElementById('crashValueInput').value=v; }
+function saveCrashControl(){
+  let mode=document.getElementById('crashModeSelect').value;
+  let val=parseFloat(document.getElementById('crashValueInput').value);
+  if(!val || val<1 || val>10){ alert('اكتب رقم من 1 لـ 10 مثال 1.20'); return; }
+  saveCrashControlData({mode:mode, value:val});
+  alert('✅ تم الحفظ - الطيارة هتفرقع عند '+val+'x - الوضع: '+mode);
+}
+function resetCrashControl(){ saveCrashControlData({mode:"random", value:1.5}); alert('🔄 رجعت عشوائي'); }
+
+let balance=parseInt(localStorage.getItem('aboulghol_balance')||'0');
+let pending=JSON.parse(localStorage.getItem('aboulghol_pending')||'[]');
+let withPending=JSON.parse(localStorage.getItem('aboulghol_withdraw')||'[]');
+let approved=JSON.parse(localStorage.getItem('aboulghol_approved')||'[]');
+let leaderboard=JSON.parse(localStorage.getItem('aboulghol_leaderboard')||'[]');
+let playerNameStored=localStorage.getItem('aboulghol_player_name')||'';
+if(playerNameStored) document.getElementById('playerName').value=playerNameStored;
+
+function updateBal(){ document.getElementById('globalBal').innerText=balance; document.getElementById('gameBal').innerText=balance+' EGP'; document.getElementById('withBal').innerText=balance+' EGP'; if(document.getElementById('statBal')) document.getElementById('statBal').innerText=balance; }
+updateBal();
+function savePending(){ localStorage.setItem('aboulghol_pending', JSON.stringify(pending)); renderPending(); }
+function saveWithPending(){ localStorage.setItem('aboulghol_withdraw', JSON.stringify(withPending)); renderPending(); }
+function saveApproved(){ localStorage.setItem('aboulghol_approved', JSON.stringify(approved)); }
+function saveLeaderboard(){ localStorage.setItem('aboulghol_leaderboard', JSON.stringify(leaderboard)); renderTop(); }
+
+function renderPending(){
+  if(!document.getElementById('pendingCount')) return;
+  document.getElementById('pendingCount').innerText=pending.length;
+  document.getElementById('statDep').innerText=pending.length;
+  document.getElementById('pendingList').innerHTML=pending.length?pending.map((p,i)=>`<div class="pending-card"><div>👤 <b>${p.name}</b> - 💰 <b>${p.amount} EGP</b></div><div>📱 ${p.sender}</div><div style="font-size:11px;color:#94a3b8">${p.time}</div><div style="margin-top:8px"><button onclick="approveDep(${i})" style="background:#22c55e;color:#fff;border:none;padding:8px 14px;border-radius:6px;margin:2px;font-weight:bold">✅ موافقة</button><button onclick="rejectDep(${i})" style="background:#7f1d1d;color:#fff;border:none;padding:8px 14px;border-radius:6px;margin:2px">❌ رفض</button></div></div>`).join(''):'<p style="color:#64748b;font-size:12px">مفيش ايداعات</p>';
+  document.getElementById('withPendingCount').innerText=withPending.length;
+  document.getElementById('statWith').innerText=withPending.length;
+  document.getElementById('withPendingList').innerHTML=withPending.length?withPending.map((w,i)=>`<div class="pending-card" style="border-color:#f59e0b"><div>👤 <b>${w.name}</b> - 💸 <b>${w.amount} EGP</b></div><div>📱 يستلم على: ${w.number}</div><div style="font-size:11px;color:#94a3b8">${w.time}</div><div style="margin-top:8px"><button onclick="approveWith(${i})" style="background:#f59e0b;color:#000;border:none;padding:8px 14px;border-radius:6px;margin:2px;font-weight:bold">✅ حولت الفلوس</button><button onclick="rejectWith(${i})" style="background:#7f1d1d;color:#fff;border:none;padding:8px 14px;border-radius:6px;margin:2px">❌ رفض</button></div></div>`).join(''):'<p style="color:#64748b;font-size:12px">مفيش سحوبات</p>';
+  document.getElementById('approvedList').innerHTML=approved.slice(-10).reverse().map(a=>`✅ ${a.type||'ايداع'} - ${a.name} - ${a.amount} - ${a.time}`).join('<br>');
+}
+function renderTop(){
+  let sorted=[...leaderboard].sort((a,b)=>b.win-a.win).slice(0,5);
+  if(!sorted.length){ document.getElementById('topList').innerHTML='<p style="text-align:center;color:#64748b;padding:20px">لسه مفيش فائزين</p>'; return; }
+  document.getElementById('topList').innerHTML=sorted.map((p,i)=>{
+    let rankClass=i==0?'rank-1':i==1?'rank-2':i==2?'rank-3':'rank-other';
+    let icon=i==0?'🥇':i==1?'🥈':i==2?'🥉':`#${i+1}`;
+    return `<div class="leader-card"><div class="rank ${rankClass}">${icon}</div><div class="leader-info"><div class="leader-name">${p.name}</div><div class="leader-detail">رهان ${p.bet} × ${p.mult}x - ${p.time}</div></div><div class="leader-score">+${p.win}</div></div>`;
+  }).join('');
+}
+renderPending(); renderTop(); updateCrashLabels();
+document.getElementById('cashNumber').innerText=FIXED_RECEIVER;
+document.getElementById('copyCash').onclick=()=>{ navigator.clipboard.writeText(FIXED_RECEIVER); alert('تم نسخ '+FIXED_RECEIVER); };
+document.querySelectorAll('.quick button').forEach(b=>{ if(b.dataset.v){ b.onclick=()=>{ document.querySelectorAll('.quick button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); document.getElementById('amount').value=b.dataset.v; }; }});
+document.getElementById('confirmBtn').onclick=()=>{
+  let amount=parseInt(document.getElementById('amount').value);
+  let sender=document.getElementById('senderNum').value.trim();
+  let name=document.getElementById('playerName').value.trim()||'لاعب مجهول';
+  if(!amount||amount<15){ alert('أقل إيداع 15 جنيه'); return; }
+  if(!sender||sender.length<11){ alert('اكتب رقمك اللي حولت منه'); return; }
+  localStorage.setItem('aboulghol_player_name', name);
+  let dep={amount, sender, name, time:new Date().toLocaleString('ar-EG'), id:Date.now(), type:'ايداع'};
+  pending.push(dep); savePending();
+  window.open('https://wa.me/'+FIXED_WA+'?text=ايداع '+amount+' من '+sender+' - '+name,'_blank');
+  document.getElementById('pendingInfo').innerText=`✅ تم إرسال طلبك يا ${name} - ${amount} معلق`;
+};
+document.getElementById('withBtn').onclick=()=>{
+  let amount=parseInt(document.getElementById('withAmount').value);
+  let number=document.getElementById('withNumber').value.trim();
+  let name=document.getElementById('withName').value.trim()||document.getElementById('playerName').value.trim()||'لاعب';
+  if(!amount||amount<50){ alert('اقل سحب 50'); return; }
+  if(amount>balance){ alert('رصيدك '+balance+' بس'); return; }
+  if(number.length<11){ alert('اكتب رقم كاش صح'); return; }
+  let w={amount, number, name, time:new Date().toLocaleString('ar-EG'), id:Date.now(), type:'سحب'};
+  withPending.push(w); saveWithPending();
+  window.open('https://wa.me/'+FIXED_WA+'?text=سحب '+amount+' على '+number+' - '+name,'_blank');
+  document.getElementById('withInfo').innerText=`✅ طلب سحب ${amount} على ${number} معلق`;
+};
+
+function toggleEye(id,el){
+  let i=document.getElementById(id);
+  if(i.type==='password'){i.type='text';el.textContent='🙈';}
+  else{i.type='password';el.textContent='👁️';}
+}
+function toggleCurPass(){
+  let el=document.getElementById('curPassLabel');
+  if(el.textContent==='••••'){el.textContent=getAdminPass();}
+  else{el.textContent='••••';}
+}
+function checkAdmin(){ 
+  if(document.getElementById('adminPass').value===getAdminPass()){ 
+    document.getElementById('adminLogin').style.display='none'; 
+    document.getElementById('adminPanel').style.display='block'; 
+    document.getElementById('curPassLabel').textContent='••••';
+    renderPending(); updateCrashLabels();
+  } else alert('الباسورد غلط - الباسورد الحالي: '+getAdminPass()); 
+}
+function logoutAdmin(){
+  document.getElementById('adminLogin').style.display='block';
+  document.getElementById('adminPanel').style.display='none';
+  document.getElementById('adminPass').value='';
+}
+function changeAdminPass(){
+  let oldP=document.getElementById('oldAdminPass').value.trim();
+  let newP=document.getElementById('newAdminPass').value.trim();
+  let confP=document.getElementById('confirmAdminPass').value.trim();
+  if(oldP!==getAdminPass()){alert('❌ القديم غلط - الحالي '+getAdminPass());return;}
+  if(newP.length<4){alert('❌ الجديد قصير - 4 على الاقل');return;}
+  if(newP!==confP){alert('❌ التأكيد مش زي الجديد');return;}
+  localStorage.setItem(ADMIN_PASS_KEY,newP);
+  ADMIN_PASSWORD=newP;
+  document.getElementById('oldAdminPass').value='';document.getElementById('newAdminPass').value='';document.getElementById('confirmAdminPass').value='';
+  document.getElementById('curPassLabel').textContent='••••';
+  alert('✅ تم تغيير الباسورد لـ: '+newP+' - محفوظ مؤبد');
+}
+
+function approveDep(i){ let p=pending[i]; balance+=p.amount; localStorage.setItem('aboulghol_balance', balance); approved.push(p); saveApproved(); pending.splice(i,1); savePending(); updateBal(); alert(`✅ ايداع ${p.name} - ${p.amount}`); }
+function rejectDep(i){ pending.splice(i,1); savePending(); }
+function approveWith(i){ let w=withPending[i]; if(w.amount>balance){ alert('رصيده '+balance); return; } balance-=w.amount; localStorage.setItem('aboulghol_balance', balance); approved.push(w); saveApproved(); withPending.splice(i,1); saveWithPending(); updateBal(); alert(`✅ سحب ${w.name} - ${w.amount}`); }
+function rejectWith(i){ withPending.splice(i,1); saveWithPending(); }
+function manualAdd(){ let v=parseInt(document.getElementById('manualAmount').value); if(!v){alert('اكتب رقم');return;} balance+=v; localStorage.setItem('aboulghol_balance', balance); updateBal(); renderPending(); alert('بقى '+balance); }
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.getElementById('sec-'+t.dataset.t).classList.add('active');
+    if(t.dataset.t==='top') renderTop();
+    if(t.dataset.t==='admin') { renderPending(); updateCrashLabels(); }
+  };
+});
+let bet=0, playing=false, mult=1, crashPoint=0, interval=null;
+function getCrashPoint(){
+  let c=getCrashControl();
+  if(c.mode==="fixed") return c.value;
+  if(c.mode==="next"){ 
+    // استخدم القيمة مرة واحدة وبعدين رجع عشوائي
+    let v=c.value;
+    saveCrashControlData({mode:"random", value:1.5});
+    return v;
+  }
+  let r=Math.random(); if(r<0.30) return 1; if(r<0.55) return 1.2; if(r<0.75) return 1.5; if(r<0.88) return 2; if(r<0.95) return 2.2; return 3; 
+}
+function addLog(txt){ document.getElementById('log').innerHTML=`<div>${txt}</div>`+document.getElementById('log').innerHTML; }
+document.getElementById('betBtn').onclick=()=>{
+  if(playing) return; bet=parseInt(document.getElementById('betAmount').value);
+  if(balance<=0){ alert('رصيدك صفر - اعمل إيداع'); document.querySelector('[data-t="dep"]').click(); return; }
+  if(bet<=0){ alert('اكتب الرهان'); return; }
+  if(bet>balance){ alert('رصيدك '+balance+' بس'); return; }
+  crashPoint=getCrashPoint(); mult=1; playing=true;
+  document.getElementById('crashText').style.display='none'; document.getElementById('betBtn').style.display='none'; document.getElementById('cashBtn').style.display='block';
+  addLog(`✈️ راهنت ${bet} - هتفرقع ${crashPoint}x - خسارة ${Math.floor(bet*crashPoint)}`);
+  let start=Date.now();
+  interval=setInterval(()=>{
+    let elapsed=(Date.now()-start)/1000; mult=1 + (elapsed * 1.5); if(mult>=crashPoint) mult=crashPoint;
+    if(mult>=crashPoint){
+      clearInterval(interval); playing=false;
+      let loseAmount=Math.floor(bet*crashPoint);
+      balance-=loseAmount; if(balance<0) balance=0; localStorage.setItem('aboulghol_balance', balance); updateBal();
+      document.getElementById('mult').innerText=crashPoint.toFixed(1)+'x'; document.getElementById('mult').style.color='#ff4444';
+      document.getElementById('crashText').innerHTML=`💥 فرقعت ${crashPoint}x<br>خسرت ${loseAmount}`; document.getElementById('crashText').style.display='block';
+      document.getElementById('plane').innerText='💥'; document.getElementById('cashBtn').style.display='none'; document.getElementById('betBtn').style.display='block';
+      addLog(`💸 خسرت ${loseAmount} = ${bet}×${crashPoint}x - رصيدك ${balance}`);
+      setTimeout(()=>{ document.getElementById('plane').innerText='✈️'; document.getElementById('mult').innerText='1.00x'; document.getElementById('mult').style.color='#fbbf24'; document.getElementById('crashText').style.display='none'; document.getElementById('plane').style.left='10%'; document.getElementById('plane').style.bottom='30%'; document.getElementById('line').style.width='10%'; },2500);
+      return;
+    }
+    document.getElementById('mult').innerText=mult.toFixed(2)+'x'; document.getElementById('cashMult').innerText=mult.toFixed(2)+'x';
+    let p=Math.min((mult/3)*80,80); document.getElementById('plane').style.left=(10+p)+'%'; document.getElementById('plane').style.bottom=(30+p*0.6)+'%'; document.getElementById('line').style.width=(10+p)+'%';
+  },50);
+};
+document.getElementById('cashBtn').onclick=()=>{
+  if(!playing) return; clearInterval(interval); playing=false;
+  let win=Math.floor(bet*mult)-bet; balance+=win; localStorage.setItem('aboulghol_balance', balance); updateBal();
+  let playerName=document.getElementById('playerName').value.trim()||'لاعب';
+  leaderboard.push({name:playerName,bet:bet,mult:mult.toFixed(2),win:win,time:new Date().toLocaleString('ar-EG')});
+  saveLeaderboard();
+  document.getElementById('mult').innerText=mult.toFixed(2)+'x'; document.getElementById('mult').style.color='#22c55e';
+  document.getElementById('crashText').innerHTML=`✅ كسبت ${win}<br>سحبت ${mult.toFixed(2)}x`; document.getElementById('crashText').style.display='block'; document.getElementById('crashText').style.background='#14532d';
+  document.getElementById('cashBtn').style.display='none'; document.getElementById('betBtn').style.display='block';
+  addLog(`✅ كسبت ${win} = سحبت ${mult.toFixed(2)}x - رصيدك ${balance}`);
+  setTimeout(()=>{ document.getElementById('plane').innerText='✈️'; document.getElementById('mult').innerText='1.00x'; document.getElementById('mult').style.color='#fbbf24'; document.getElementById('crashText').style.display='none'; document.getElementById('plane').style.left='10%'; document.getElementById('plane').style.bottom='30%'; document.getElementById('line').style.width='10%'; },2000);
+};
+</script>
+</body>
+</html>
