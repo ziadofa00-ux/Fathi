@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فيديو كلاود - الغول</title>
+<style>
+*{box-sizing:border-box}
+body{background:#111;color:#fff;font-family:sans-serif;margin:0;padding:0}
+.top{background:#333;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.top b{color:#f50;font-size:22px}
+.top a{background:#25D366;color:#fff;padding:6px 12px;border-radius:20px;font-size:13px;text-decoration:none;font-weight:bold}
+.hero{background:linear-gradient(90deg,#f50,#ff8800);padding:25px 15px;text-align:center}
+.hero h1{margin:0;font-size:28px}
+.hero p{opacity:.9}
+.card{background:#1c1c1c;margin:12px;border-radius:12px;padding:12px}
+input{width:100%;padding:13px;margin:6px 0;border-radius:8px;border:none;background:#2a2a2a;color:#fff;font-size:15px}
+.btn{width:100%;padding:13px;border:none;border-radius:8px;background:#f50;color:#fff;font-weight:bold;font-size:16px;cursor:pointer}
+.btn:active{transform:scale(.98)}
+video{width:100%;border-radius:10px;background:#000}
+.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.row button,.row a{flex:1;padding:10px;border-radius:8px;border:none;font-weight:bold;cursor:pointer;text-align:center;text-decoration:none;font-size:14px;min-width:90px}
+.play{background:#f50;color:#fff}
+.down{background:#00c853;color:#fff}
+.wa{background:#25D366;color:#fff}
+.fb{background:#1877F2;color:#fff}
+.copy{background:#fff;color:#111}
+.small{font-size:12px;color:#aaa}
+#status{color:#00ff88;font-weight:bold;text-align:center}
+.wave{height:45px;background:repeating-linear-gradient(90deg,#f50 0 2px,transparent 2px 6px);opacity:.7;border-radius:8px;margin:10px 0;position:relative;overflow:hidden}
+.wave:after{content:"▶ تشغيل زي ساوند كلاود";position:absolute;right:10px;top:12px;font-size:13px;background:#0008;padding:3px 8px;border-radius:10px}
+.share-title{font-size:13px;color:#aaa;margin-top:10px}
+</style>
+</head>
+<body>
+
+<div class="top">
+<b>🎵 فيديو كلاود</b>
+<a href="https://wa.me/201000000000" target="_blank">واتساب الغول 💬</a>
+</div>
+
+<div class="hero">
+<h1>الغول كلاود</h1>
+<p>ارفع - اتفرج - حمّل - شارك مع صحابك 🔥</p>
+</div>
+
+<div class="card">
+<input type="text" id="title" placeholder="اسم الفيديو...">
+<input type="file" id="file" accept="video/*">
+<button class="btn" onclick="upload()">☁️ رفع فيديو جديد</button>
+<p id="status"></p>
+</div>
+
+<div class="card">
+<input type="text" id="search" placeholder="🔍 دور على فيديو..." oninput="filterVideos()">
+</div>
+
+<!-- مشاركة الموقع كله -->
+<div class="card">
+<p class="share-title">📤 شارك الموقع كله مع صحابك:</p>
+<div class="row">
+<a class="wa" href="#" onclick="shareSite('wa');return false;">واتساب 💬</a>
+<a class="fb" href="#" onclick="shareSite('fb');return false;">فيسبوك 📘</a>
+<button class="copy" onclick="copySite()">🔗 نسخ رابط الموقع</button>
+</div>
+</div>
+
+<div id="list"><p style="text-align:center">جاري تحميل الفيديوهات...</p></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB1mlKylNpPH2PYqQxuD4vuKokG1yUwJAM",
+  authDomain: "alghoul-cc422.firebaseapp.com",
+  projectId: "alghoul-cc422",
+  storageBucket: "alghoul-cc422.firebasestorage.app",
+  messagingSenderId: "107221012936",
+  appId: "1:107221012936:web:8703bf2edfb165065cf0fd"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const CLOUD = "kuobol6j";
+const PRESET = "alghoul";
+
+let allVideos = [];
+const SITE_URL = "https://ziadofa00-ux.github.io/Fathi/videocloud.html";
+
+window.upload = async () => {
+  const file = document.getElementById('file').files[0];
+  let title = document.getElementById('title').value.trim();
+  if(!file) return alert('اختار فيديو الأول');
+  if(!title) title = file.name;
+  document.getElementById('status').innerText = 'جاري الرفع... استنى ⏳';
+  try{
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('upload_preset', PRESET);
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/video/upload`, {method:'POST', body:fd});
+    const data = await res.json();
+    if(!data.secure_url) throw new Error(data.error?.message || 'فشل الرفع');
+    await addDoc(collection(db, "videos"), {title, url: data.secure_url, date: Date.now()});
+    document.getElementById('status').innerText = 'تم الرفع بنجاح ✅';
+    document.getElementById('title').value='';
+    document.getElementById('file').value='';
+    loadVideos();
+  }catch(e){ document.getElementById('status').innerText = 'مشكلة: '+e.message; }
+};
+
+async function loadVideos(){
+  try{
+    const q = query(collection(db, "videos"), orderBy("date","desc"));
+    const snap = await getDocs(q);
+    allVideos=[];
+    snap.forEach(d=>{ allVideos.push({id:d.id, ...d.data()}); });
+    renderVideos(allVideos);
+  }catch(e){
+    document.getElementById('list').innerHTML='<p style="text-align:center">مفيش نت</p>';
+  }
+}
+
+function renderVideos(list){
+  if(list.length===0){ document.getElementById('list').innerHTML='<p style="text-align:center">لسه مفيش فيديوهات، ارفع أول واحد 🔥</p>'; return; }
+  let html='';
+  list.forEach((v,i)=>{
+    const shareText = encodeURIComponent(`اتفرج على فيديو ${v.title} على فيديو كلاود الغول 🔥 ${v.url}`);
+    const fbLink = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(v.url)}`;
+    const waLink = `https://wa.me/?text=${shareText}`;
+    html+=`<div class="card">
+      <div style="display:flex;justify-content:space-between"><b>${v.title}</b><span class="small">${new Date(v.date).toLocaleDateString('ar-EG')}</span></div>
+      <div class="wave"></div>
+      <video id="v${i}" src="${v.url}" controls preload="metadata"></video>
+      <div class="row">
+        <button class="play" onclick="document.getElementById('v${i}').play()">▶ تشغيل</button>
+        <a class="down" href="${v.url}" download target="_blank">⬇ تحميل</a>
+      </div>
+      <p class="share-title">📤 شارك الفيديو ده:</p>
+      <div class="row">
+        <a class="wa" href="${waLink}" target="_blank">واتساب 💬</a>
+        <a class="fb" href="${fbLink}" target="_blank">فيسبوك 📘</a>
+        <button class="copy" onclick="copyLink('${v.url}')">🔗 نسخ الرابط</button>
+      </div>
+    </div>`;
+  });
+  document.getElementById('list').innerHTML=html;
+}
+
+window.filterVideos = ()=>{
+  const s=document.getElementById('search').value.toLowerCase();
+  renderVideos(allVideos.filter(v=>v.title.toLowerCase().includes(s)));
+};
+
+window.copyLink = async (url)=>{
+  try{ await navigator.clipboard.writeText(url); alert('تم نسخ رابط الفيديو ✅'); }
+  catch(e){ prompt('انسخ الرابط ده:', url); }
+};
+
+window.copySite = async ()=>{
+  try{ await navigator.clipboard.writeText(SITE_URL); alert('تم نسخ رابط الموقع ✅ ابعته لصحابك'); }
+  catch(e){ prompt('انسخ رابط الموقع:', SITE_URL); }
+};
+
+window.shareSite = (type)=>{
+  const text = encodeURIComponent('اتفرج على فيديو كلاود الغول 🔥 ارفع واتفرج وحمل مجانا ' + SITE_URL);
+  if(type==='wa') window.open(`https://wa.me/?text=${text}`, '_blank');
+  if(type==='fb') window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(SITE_URL)}`, '_blank');
+};
+
+loadVideos();
+</script>
+</body>
+</html>
