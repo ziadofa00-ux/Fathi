@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فيديو كلاود - الغول</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0f0f0f;color:#fff;font-family:sans-serif;text-align:center;margin:0;padding:15px}
+h1{color:#ff0000;margin:10px 0;font-size:26px}
+.card{background:#1e1e1e;padding:15px;border-radius:15px;margin:12px 0;text-align:right}
+input,button{width:100%;padding:13px;margin:6px 0;border-radius:10px;border:none;font-size:15px}
+input{background:#2a2a2a;color:#fff}
+button{background:#ff0000;color:#fff;font-weight:bold;font-size:16px;cursor:pointer}
+button:active{transform:scale(0.98)}
+video{width:100%;border-radius:10px;margin-top:10px;background:#000}
+.small{font-size:13px;color:#aaa}
+#status{color:#00ff88;font-weight:bold}
+.del{background:#333;margin-top:5px}
+</style>
+</head>
+<body>
+
+<h1>📹 فيديو كلاود - الغول</h1>
+<p class="small">ارفع - اتفرج - حتى لو النت قطع هتلاقي فيديوهاتك</p>
+
+<div class="card">
+<input type="text" id="title" placeholder="اسم الفيديو... مثال: فيديو الغول 1">
+<input type="file" id="file" accept="video/*">
+<button onclick="upload()">رفع الفيديو على الكلاود ☁️</button>
+<p id="status"></p>
+<p id="progress" class="small"></p>
+</div>
+
+<div class="card">
+<h3>🔍 بحث</h3>
+<input type="text" id="search" placeholder="دور على فيديو..." oninput="filterVideos()">
+</div>
+
+<div id="list"><p>جاري تحميل الفيديوهات...</p></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, query, orderBy, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ====== Firebase بتاعك ======
+const firebaseConfig = {
+  apiKey: "AIzaSyB1mlKylNpPH2PYqQxuD4vuKokG1yUwJAM",
+  authDomain: "alghoul-cc422.firebaseapp.com",
+  projectId: "alghoul-cc422",
+  storageBucket: "alghoul-cc422.firebasestorage.app",
+  messagingSenderId: "107221012936",
+  appId: "1:107221012936:web:8703bf2edfb165065cf0fd"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// ====== Cloudinary بتاعك ======
+const CLOUD = "kuobol6j";
+const PRESET = "alghoul";
+
+let allVideos = [];
+
+window.upload = async () => {
+  const fileInput = document.getElementById('file');
+  const file = fileInput.files[0];
+  let title = document.getElementById('title').value.trim();
+  if(!file) return alert('اختار فيديو الأول يا غول');
+  if(!title) title = file.name;
+  document.getElementById('status').innerText = 'جاري الرفع على Cloudinary... استنى ⏳';
+  document.getElementById('progress').innerText = 'حجم الفيديو: ' + (file.size/1024/1024).toFixed(1) + ' MB';
+  try{
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('upload_preset', PRESET);
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/video/upload`, {method:'POST', body:fd});
+    const data = await res.json();
+    if(!data.secure_url) throw new Error(data.error?.message || 'فشل الرفع');
+    await addDoc(collection(db, "videos"), {title: title, url: data.secure_url, date: Date.now()});
+    document.getElementById('status').innerText = 'تم الرفع بنجاح ✅';
+    document.getElementById('title').value = '';
+    fileInput.value = '';
+    loadVideos();
+  }catch(e){
+    document.getElementById('status').innerText = 'حصل مشكلة: ' + e.message;
+    alert(e.message);
+  }
+};
+
+async function loadVideos(){
+  try{
+    const q = query(collection(db, "videos"), orderBy("date", "desc"));
+    const snap = await getDocs(q);
+    allVideos = [];
+    snap.forEach(d => { allVideos.push({id: d.id, ...d.data()}); });
+    localStorage.setItem('ghoul_videos', JSON.stringify(allVideos));
+    renderVideos(allVideos);
+  }catch(e){
+    const saved = localStorage.getItem('ghoul_videos');
+    if(saved){
+      allVideos = JSON.parse(saved);
+      renderVideos(allVideos);
+      document.getElementById('list').insertAdjacentHTML('afterbegin', '<p style="color:orange">⚠️ انت أوفلاين، دي فيديوهات محفوظة</p>');
+    }else{
+      document.getElementById('list').innerHTML = '<p>مفيش نت ومفيش فيديوهات محفوظة</p>';
+    }
+  }
+}
+
+function renderVideos(list){
+  if(list.length === 0){
+    document.getElementById('list').innerHTML = '<p>لسه مفيش فيديوهات، ارفع أول واحد 🔥</p>';
+    return;
+  }
+  let html = '';
+  list.forEach(v => {
+    html += `<div class="card">
+      <h3>${v.title}</h3>
+      <video src="${v.url}" controls preload="metadata"></video>
+      <p class="small">${new Date(v.date).toLocaleString('ar-EG')}</p>
+      <button class="del" onclick="delVideo('${v.id}')">حذف 🗑️</button>
+    </div>`;
+  });
+  document.getElementById('list').innerHTML = html;
+}
+
+window.filterVideos = () => {
+  const s = document.getElementById('search').value.toLowerCase();
+  renderVideos(allVideos.filter(v => v.title.toLowerCase().includes(s)));
+};
+
+window.delVideo = async (id) => {
+  if(!confirm('متأكد تمسح الفيديو ده؟')) return;
+  await deleteDoc(doc(db, "videos", id));
+  loadVideos();
+};
+
+loadVideos();
+</script>
+</body>
+</html>
