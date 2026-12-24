@@ -24,7 +24,6 @@ button{border:0;border-radius:20px;padding:11px 18px;font-weight:bold;cursor:poi
 #exitBtn{left:15px;background:var(--main)}
 .del{background:#dc3545;color:#fff;width:100%;margin-top:8px}
 .upload{display:block;background:#007bff;color:#fff;text-align:center;padding:10px;border-radius:8px;margin:6px 0;cursor:pointer;font-weight:bold}
-.cat{color:var(--main);font-size:13px}
 #settings{display:none;background:var(--card);margin:15px;padding:15px;border-radius:15px}
 .colors{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 input[type=color]{height:45px;padding:2px;cursor:pointer}
@@ -32,6 +31,8 @@ input[type=color]{height:45px;padding:2px;cursor:pointer}
 hr{border-color:#444;margin:20px 0}
 footer{text-align:center;padding:25px 15px 90px;opacity:.7;font-size:14px}
 </style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
 
@@ -62,15 +63,24 @@ footer{text-align:center;padding:25px 15px 90px;opacity:.7;font-size:14px}
 </div>
 
 <div id="grid"></div>
-
-<footer>© جميع حقوق النشر محفوظة لدي مطعم الشيـــــف 2026</footer>
-
+<footer>© جميع حقوق النشر محفوظة</footer>
 <button id="addBtn" onclick="addItem()">➕ إضافة صنف</button>
 <button id="exitBtn" onclick="exitEdit()">✅ إنهاء التعديل</button>
 
 <script>
 const CLOUD_NAME = "kuobol6j";
 const UPLOAD_PRESET = "menu123";
+
+firebase.initializeApp({
+  apiKey: "AIzaSyB1mlKylNpPH2PYqQxuD4vuKokG1yUwJAM",
+  authDomain: "alghoul-cc422.firebaseapp.com",
+  projectId: "alghoul-cc422",
+  storageBucket: "alghoul-cc422.firebasestorage.app",
+  messagingSenderId: "107221012936",
+  appId: "1:107221012936:web:b015d863970041715cf0fd"
+});
+const db = firebase.firestore();
+const docRef = db.collection("menu").doc("main");
 
 let items = JSON.parse(localStorage.getItem("menu")) || [
  {name:"شاي",price:15,cat:"مشروبات",desc:"شاي ساخن",img:""},
@@ -81,7 +91,7 @@ let settings = JSON.parse(localStorage.getItem("settings")) || {
  bg:"#111111", card:"#222222", main:"#f5b301", text:"#ffffff"
 };
 if(!settings.pin) settings.pin="1234";
-let editing=false, clicks=0, timer;
+let editing=false, clicks=0, timer, saveTimer, loading=true;
 
 function applySettings(){
  document.documentElement.style.setProperty("--bg",settings.bg);
@@ -90,12 +100,36 @@ function applySettings(){
  document.documentElement.style.setProperty("--text",settings.text);
  shopName.textContent=settings.name;
  logo.src=settings.logo;
- nameInput.value=settings.name;
+ if(document.activeElement!==nameInput) nameInput.value=settings.name;
  bgColor.value=settings.bg; cardColor.value=settings.card;
  mainColor.value=settings.main; textColor.value=settings.text;
 }
-function saveSettings(){localStorage.setItem("settings",JSON.stringify(settings));}
-function save(){localStorage.setItem("menu",JSON.stringify(items));}
+function saveToFirebase(){
+ if(loading) return;
+ clearTimeout(saveTimer);
+ saveTimer=setTimeout(()=>{
+  docRef.set({items:items,settings:settings,lastSync:Date.now()})
+   .catch(e=>alert("مشكلة في الحفظ: "+e.message));
+ },600);
+}
+function saveSettings(){localStorage.setItem("settings",JSON.stringify(settings));saveToFirebase();}
+function save(){localStorage.setItem("menu",JSON.stringify(items));saveToFirebase();}
+
+docRef.onSnapshot(snap=>{
+ loading=true;
+ if(snap.exists){
+  let data=snap.data();
+  if(data.items) items=data.items;
+  if(data.settings) settings=data.settings;
+  localStorage.setItem("menu",JSON.stringify(items));
+  localStorage.setItem("settings",JSON.stringify(settings));
+  applySettings();
+  if(!editing) render();
+ }else{
+  loading=false; saveToFirebase();
+ }
+ loading=false;
+},e=>{loading=false;console.log(e);});
 
 function changePin(){
  if(oldPin.value!==settings.pin) return alert("الرقم السري الحالي غلط ❌");
@@ -105,7 +139,6 @@ function changePin(){
  oldPin.value=newPin.value=confirmPin.value="";
  alert("تم تغيير الرقم السري ✅");
 }
-
 function logoClick(){
  if(editing)return;
  clicks++; clearTimeout(timer);
@@ -127,7 +160,6 @@ function exitEdit(){
  document.getElementById("settings").style.display="none";
  render();
 }
-
 async function uploadToCloudinary(file){
  let form=new FormData();
  form.append("file",file);
@@ -152,7 +184,6 @@ async function uploadImage(event,i){
   save(); render(); alert("تم رفع الصورة ✅");
  }catch(e){alert("حصلت مشكلة: "+e.message); render();}
 }
-
 function render(){
  let cats=[...new Set(items.map(item=>item.cat||"عام"))];
  document.getElementById("grid").innerHTML=cats.map(cat=>`
