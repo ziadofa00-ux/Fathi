@@ -1,173 +1,193 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="google-site-verification" content="tavUjzTaTsGckN2QaPsitKSK96eYRDRw70rWsY1SvgU" />
-<title>مطعم الشيف</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المنيو</title>
 <style>
-*{box-sizing:border-box;font-family:'Cairo'}
-body{margin:0;background:#0a0a0a;color:#fff;padding-bottom:90px}
-nav{display:flex;background:#111;position:sticky;top:0;z-index:10}
-nav button{flex:1;padding:14px 6px;border:0;background:#111;color:#fff;font-weight:900;font-size:16px;cursor:pointer}
-nav button.active{background:#ffaa00;color:#000}
-.page{display:none;padding:16px}
-.page.active{display:block}
-.card{background:#141414;border:1px solid #2a2a2a;border-radius:16px;padding:14px;margin-bottom:12px}
-.btn{width:100%;padding:16px;border:0;border-radius:12px;font-weight:900;font-size:16px;cursor:pointer;margin-top:10px}
-.btn-dark{background:#222;color:#fff;border:1px solid #444}
-.btn-green{background:linear-gradient(90deg,#25D366,#0F9D3A);color:#fff}
-.btn-red{background:#7f1d1d;color:#fff}
-.menu-item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0f0f0f;border:1px solid #2a2a2a;border-radius:14px;padding:12px;margin-bottom:10px}
-.menu-item div{flex:1}
-.menu-item h3{margin:0;font-size:16px}
-.menu-item p{margin:4px 0 0;color:#aaa;font-size:13px}
-.price{color:#ffaa00;font-weight:bold;font-size:19px;white-space:nowrap}
-a{color:#ffaa00;text-decoration:none}
-input,textarea,select{width:100%;padding:12px;border-radius:10px;background:#0f0f0f;color:#fff;border:1px solid #444;margin-top:4px;font-family:'Cairo'}
-.admin-box{background:#0f0f0f;border:1px solid #333;border-radius:14px;padding:12px;margin-bottom:12px}
-.label{font-size:11px;color:#ffaa00;margin-top:10px;display:block}
-.row{display:flex;gap:6px}
-.row input{flex:1}
-.log{background:#000;border:1px solid #333;border-radius:10px;padding:10px;font-size:13px;color:#aaa;line-height:1.7}
-header{text-align:center;padding:20px 16px 10px}
-header h1{color:#ffaa00;font-size:36px;margin:0}
-header p{color:#aaa;margin:6px 0}
-.cat-title{background:#ffaa00;color:#000;padding:8px 14px;border-radius:50px;font-weight:900;display:inline-block;margin:14px 0 10px}
-.float{position:fixed;bottom:14px;left:14px;right:14px;background:#25D366;color:#fff;text-align:center;padding:15px;border-radius:14px;font-weight:900;text-decoration:none;z-index:20}
-.small{padding:8px 10px;border-radius:8px;border:0;font-weight:900;cursor:pointer}
+*{box-sizing:border-box;font-family:Tahoma,Arial}
+body{margin:0;background:var(--bg);color:var(--text)}
+header{text-align:center;padding:20px;background:var(--card)}
+#logo{width:110px;height:110px;border-radius:50%;object-fit:cover;cursor:pointer;border:3px solid var(--main);background:#333}
+h1{margin:10px 0 0;color:var(--main)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:15px;padding:15px}
+.catTitle{color:var(--main);margin:25px 15px 0;font-size:26px;border-bottom:2px solid var(--main);padding-bottom:8px}
+.card{background:var(--card);border-radius:15px;overflow:hidden;padding-bottom:12px}
+.card img{width:100%;height:140px;object-fit:cover;background:#333}
+.body{padding:10px}
+.price{color:var(--main);font-size:20px;font-weight:bold}
+.desc{opacity:.75;font-size:14px}
+input,textarea{width:100%;padding:9px;margin:4px 0;border-radius:8px;border:1px solid #555;background:#111;color:#fff}
+button{border:0;border-radius:20px;padding:11px 18px;font-weight:bold;cursor:pointer}
+#addBtn,#exitBtn{display:none;position:fixed;bottom:15px;z-index:10}
+#addBtn{right:15px;background:#28a745;color:#fff}
+#exitBtn{left:15px;background:var(--main)}
+.del{background:#dc3545;color:#fff;width:100%;margin-top:8px}
+.upload{display:block;background:#007bff;color:#fff;text-align:center;padding:10px;border-radius:8px;margin:6px 0;cursor:pointer;font-weight:bold}
+.cat{color:var(--main);font-size:13px}
+#settings{display:none;background:var(--card);margin:15px;padding:15px;border-radius:15px}
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=color]{height:45px;padding:2px;cursor:pointer}
+.pinBtn{background:var(--main);width:100%;margin-top:8px}
+hr{border-color:#444;margin:20px 0}
+footer{text-align:center;padding:25px 15px 90px;opacity:.7;font-size:14px}
 </style>
 </head>
 <body>
 
 <header>
-<h1>مطعم الشيف 🍔</h1>
-<p>⭐ 5 - أكل سريع بطعم جميل - نجع حمادي</p>
+<img id="logo" onclick="logoClick()">
+<h1 id="shopName"></h1>
+<p>المنيو</p>
 </header>
 
-<nav>
-<button id="b1" class="active" onclick="go(1)">🍔 المنيو</button>
-<button id="b2" onclick="go(2)">📋 المنيو + الطلبات</button>
-</nav>
-
-<!-- الصفحة 1 : المنيو -->
-<div class="page active" id="p1">
-<div id="menuList"></div>
-<a class="float" href="https://wa.me/201000000000">اطلب على واتساب 💬</a>
+<div id="settings">
+<h3>⚙️ إعدادات الصفحة</h3>
+<label class="upload">📷 تغيير اللوجو
+<input type="file" accept="image/*" hidden onchange="uploadLogo(event)">
+</label>
+<input id="nameInput" placeholder="اسم المحل" oninput="settings.name=this.value;saveSettings();applySettings()">
+<div class="colors">
+<label>لون الصفحة<input type="color" id="bgColor" oninput="settings.bg=this.value;saveSettings();applySettings()"></label>
+<label>لون الكروت<input type="color" id="cardColor" oninput="settings.card=this.value;saveSettings();applySettings()"></label>
+<label>اللون الأساسي<input type="color" id="mainColor" oninput="settings.main=this.value;saveSettings();applySettings()"></label>
+<label>لون الخط<input type="color" id="textColor" oninput="settings.text=this.value;saveSettings();applySettings()"></label>
+</div>
+<hr>
+<h3>🔐 تغيير الرقم السري</h3>
+<input type="password" id="oldPin" placeholder="الرقم السري الحالي" inputmode="numeric">
+<input type="password" id="newPin" placeholder="الرقم السري الجديد" inputmode="numeric">
+<input type="password" id="confirmPin" placeholder="اكتب الرقم الجديد تاني" inputmode="numeric">
+<button class="pinBtn" onclick="changePin()">تغيير الرقم السري</button>
 </div>
 
-<!-- الصفحة 2 : الطلبات + الأدمن -->
-<div class="page" id="p2">
-<div class="card">
-<h3 style="margin:0">🛒 طلبك</h3>
-<div id="cart"></div>
-<div class="label">الاسم</div><input id="custName" placeholder="اكتب اسمك">
-<div class="label">رقم الموبايل</div><input id="custPhone" placeholder="01xxxxxxxxx">
-<div class="label">العنوان</div><input id="custAddr" placeholder="العنوان بالتفصيل">
-<button class="btn btn-green" onclick="sendOrder()">ارسال الطلب واتساب 💬</button>
-<button class="btn btn-dark" onclick="clearCart()">مسح الطلب</button>
-</div>
+<div id="grid"></div>
 
+<footer>© جميع حقوق النشر محفوظة لدي مطعم الشيـــــف 2026</footer>
 
-<div class="label">قسم جديد</div>
-<div class="row"><input id="newSec" placeholder="اسم القسم"><button class="small" style="background:#ffaa00" onclick="addSec()">+ إضافة</button></div>
-<div id="secList"></div>
-<div class="label">صنف جديد</div>
-<select id="inSec"></select>
-<input id="inItemName" placeholder="اسم الصنف">
-<input id="inItemDesc" placeholder="الوصف">
-<input id="inItemPrice" type="number" placeholder="السعر">
-<input type="hidden" id="editId">
-<button class="btn btn-green" onclick="saveItem()">حفظ الصنف ✅</button>
-<div id="itemList"></div>
-<div class="log" id="logBox">سجل الطلبات هيظهر هنا...</div>
-</div>
-</div>
-</div>
+<button id="addBtn" onclick="addItem()">➕ إضافة صنف</button>
+<button id="exitBtn" onclick="exitEdit()">✅ إنهاء التعديل</button>
 
 <script>
-function go(n){
-  document.getElementById('p1').classList.toggle('active',n==1);
-  document.getElementById('p2').classList.toggle('active',n==2);
-  document.getElementById('b1').classList.toggle('active',n==1);
-  document.getElementById('b2').classList.toggle('active',n==2);
+const CLOUD_NAME = "kuobol6j";
+const UPLOAD_PRESET = "menu123";
+
+let items = JSON.parse(localStorage.getItem("menu")) || [
+ {name:"شاي",price:15,cat:"مشروبات",desc:"شاي ساخن",img:""},
+ {name:"برجر",price:90,cat:"أكلات",desc:"برجر لحم",img:""}
+];
+let settings = JSON.parse(localStorage.getItem("settings")) || {
+ name:"اسم المحل", logo:"", pin:"1234",
+ bg:"#111111", card:"#222222", main:"#f5b301", text:"#ffffff"
+};
+if(!settings.pin) settings.pin="1234";
+let editing=false, clicks=0, timer;
+
+function applySettings(){
+ document.documentElement.style.setProperty("--bg",settings.bg);
+ document.documentElement.style.setProperty("--card",settings.card);
+ document.documentElement.style.setProperty("--main",settings.main);
+ document.documentElement.style.setProperty("--text",settings.text);
+ shopName.textContent=settings.name;
+ logo.src=settings.logo;
+ nameInput.value=settings.name;
+ bgColor.value=settings.bg; cardColor.value=settings.card;
+ mainColor.value=settings.main; textColor.value=settings.text;
 }
-let def={shop:{name:'مطعم الشيف',phone:'201000000000',address:'نجع حمادي'},pass:'1234',sections:[
-{id:'sand',name:'🥪 سندوتشات',items:[
-{id:'s1',name:'بانيه',desc:'سندوتش بانيه مقرمش، صوص الشيف',price:25},
-{id:'s2',name:'كبده',desc:'سندوتش كبده على الصاج',price:25},
-{id:'s3',name:'كفته',desc:'سندوتش كفته مشوية',price:25},
-{id:'s4',name:'برجر',desc:'سندوتش برجر بالجبنة السايحة',price:25},
-{id:'s5',name:'سجق',desc:'سندوتش سجق شرقي',price:25},
-{id:'s6',name:'حواوشي',desc:'حواوشي بلدي على الفحم',price:25},
-{id:'s7',name:'كبده بلدي',desc:'سندوتش كبده بلدي بالفلفل',price:30},
-{id:'s8',name:'حواوشي جبن',desc:'حواوشي بالجبنة الموتزاريلا',price:45},
-{id:'s9',name:'ستربس',desc:'سندوتش استربس مقرمش',price:40},
-{id:'s10',name:'كفته سيخ',desc:'سندوتش كفته سيخ مشوية على الفحم',price:50}
-]},
-{id:'wagbat',name:'🍽️ الوجبات',items:[
-{id:'w1',name:'كفته سيخ',desc:'وجبة كفته سيخ',price:180},
-{id:'w2',name:'ربع فرخه',desc:'وجبة ربع فرخه',price:140},
-{id:'w3',name:'شيش طاوق',desc:'وجبة شيش طاوق',price:160},
-{id:'w4',name:'تندوري',desc:'وجبة تندوري',price:190},
-{id:'w5',name:'ستربس',desc:'وجبة استربس',price:120}
-]},
-{id:'roz',name:'🍚 الارز',items:[
-{id:'r1',name:'ارز كبده',desc:'ارز + كبده',price:40},
-{id:'r2',name:'ارز سجق',desc:'ارز + سجق',price:40},
-{id:'r3',name:'ارز بانيه',desc:'ارز + بانيه',price:40},
-{id:'r4',name:'ارز فراخ',desc:'ارز + فراخ',price:45}
-]},
-{id:'syrian',name:'🌯 السوري',items:[
-{id:'y1',name:'سوري بانيه',desc:'سوري بانيه',price:35},
-{id:'y2',name:'سوري كبده',desc:'سوري كبده',price:40},
-{id:'y3',name:'سوري كفته',desc:'سوري كفته',price:30},
-{id:'y4',name:'سوري برجر',desc:'سوري برجر',price:30},
-{id:'y5',name:'سوري سجق',desc:'سوري سجق',price:30},
-{id:'y6',name:'سوري بطاطس',desc:'سوري بطاطس',price:15}
-]},
-{id:'atbaq',name:'🍟 الاطباق',items:[
-{id:'a1',name:'طبق بطاطس',desc:'طبق بطاطس',price:20},
-{id:'a2',name:'طبق ارز',desc:'طبق ارز',price:20}
-]}
-]};
-let data=JSON.parse(localStorage.getItem('chef_menu_dark')||JSON.stringify(def));
-let cart=JSON.parse(localStorage.getItem('chef_cart')||'[]');
-function save(){localStorage.setItem('chef_menu_dark',JSON.stringify(data)); localStorage.setItem('chef_cart',JSON.stringify(cart)); render();}
+function saveSettings(){localStorage.setItem("settings",JSON.stringify(settings));}
+function save(){localStorage.setItem("menu",JSON.stringify(items));}
+
+function changePin(){
+ if(oldPin.value!==settings.pin) return alert("الرقم السري الحالي غلط ❌");
+ if(newPin.value.length<4) return alert("الرقم الجديد لازم 4 أرقام على الأقل");
+ if(newPin.value!==confirmPin.value) return alert("الرقم الجديد مش زي التأكيد ❌");
+ settings.pin=newPin.value; saveSettings();
+ oldPin.value=newPin.value=confirmPin.value="";
+ alert("تم تغيير الرقم السري ✅");
+}
+
+function logoClick(){
+ if(editing)return;
+ clicks++; clearTimeout(timer);
+ timer=setTimeout(()=>clicks=0,2000);
+ if(clicks>=5){
+  clicks=0;
+  let code=prompt("🔐 ادخل الرقم السري");
+  if(code===settings.pin){
+   editing=true;
+   addBtn.style.display="block"; exitBtn.style.display="block";
+   document.getElementById("settings").style.display="block";
+   render(); alert("وضع التعديل اشتغل ✅");
+  }else if(code!==null) alert("الرقم السري غلط ❌");
+ }
+}
+function exitEdit(){
+ editing=false;
+ addBtn.style.display="none"; exitBtn.style.display="none";
+ document.getElementById("settings").style.display="none";
+ render();
+}
+
+async function uploadToCloudinary(file){
+ let form=new FormData();
+ form.append("file",file);
+ form.append("upload_preset",UPLOAD_PRESET);
+ let res=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,{method:"POST",body:form});
+ let data=await res.json();
+ if(!data.secure_url) throw new Error(data.error?.message||"فشل الرفع");
+ return data.secure_url.replace("/upload/","/upload/w_800,q_auto,f_auto/");
+}
+async function uploadLogo(event){
+ let file=event.target.files[0]; if(!file)return;
+ try{
+  settings.logo=await uploadToCloudinary(file);
+  saveSettings(); applySettings(); alert("تم تغيير اللوجو ✅");
+ }catch(e){alert("حصلت مشكلة: "+e.message);}
+}
+async function uploadImage(event,i){
+ let file=event.target.files[0]; if(!file)return;
+ event.target.parentElement.textContent="⏳ جاري الرفع...";
+ try{
+  items[i].img=await uploadToCloudinary(file);
+  save(); render(); alert("تم رفع الصورة ✅");
+ }catch(e){alert("حصلت مشكلة: "+e.message); render();}
+}
+
 function render(){
-  document.querySelector('header h1').innerText=data.shop.name+' 🍔';
-  let list=document.getElementById('menuList'); list.innerHTML='';
-  data.sections.forEach(s=>{
-    list.innerHTML+='<div><span class="cat-title">'+s.name+'</span></div>';
-    s.items.forEach(it=>{
-      list.innerHTML+='<div class="menu-item"><div><h3>'+it.name+'</h3><p>'+it.desc+'</p></div><div style="text-align:left"><div class="price">'+it.price+' ج</div><button class="small" style="background:#ffaa00;margin-top:6px" onclick="addToCart(\''+it.id+'\')">+ أضف</button></div></div>';
-    });
-  });
-  let c=document.getElementById('cart'); if(cart.length==0) c.innerHTML='<p style="color:#aaa">السلة فاضية</p>'; else { let total=0; c.innerHTML=''; cart.forEach((ci,idx)=>{ total+=ci.price*ci.qty; c.innerHTML+='<div class="menu-item"><div><b>'+ci.name+'</b><br><span style="color:#aaa">'+ci.price+' ج × '+ci.qty+'</span></div><b class="price">'+(ci.price*ci.qty)+' ج</b><button class="small" style="background:#7f1d1d;color:#fff" onclick="removeCart('+idx+')">حذف</button></div>'; }); c.innerHTML+='<div style="text-align:left;font-weight:900;font-size:20px">الإجمالي: <span class="price">'+total+' ج</span></div>'; }
-  document.getElementById('inName').value=data.shop.name; document.getElementById('inPhone').value=data.shop.phone; document.getElementById('inAddress').value=data.shop.address;
-  let sel=document.getElementById('inSec'); sel.innerHTML=''; data.sections.forEach(s=>{let o=document.createElement('option'); o.value=s.id; o.text=s.name; sel.appendChild(o);});
-  let sl=document.getElementById('secList'); sl.innerHTML=''; data.sections.forEach(s=>{sl.innerHTML+='<div class="admin-box" style="display:flex;justify-content:space-between;align-items:center"><b>'+s.name+'</b><button class="small" style="background:#7f1d1d;color:#fff" onclick="delSec(\''+s.id+'\')">حذف</button></div>';});
-  let il=document.getElementById('itemList'); il.innerHTML=''; data.sections.forEach(s=>s.items.forEach(it=>{il.innerHTML+='<div class="admin-box" style="display:flex;gap:8px;align-items:center"><b style="flex:1">'+it.name+' - '+it.price+' ج</b><button class="small" style="background:#ffaa00" onclick="editItem(\''+s.id+'\',\''+it.id+'\')">تعديل</button><button class="small" style="background:#7f1d1d;color:#fff" onclick="delItem(\''+s.id+'\',\''+it.id+'\')">حذف</button></div>';}));
+ let cats=[...new Set(items.map(item=>item.cat||"عام"))];
+ document.getElementById("grid").innerHTML=cats.map(cat=>`
+  <h2 class="catTitle">${cat}</h2>
+  <div class="grid">
+  ${items.map((item,i)=>({item,i})).filter(x=>(x.item.cat||"عام")===cat).map(({item,i})=>`
+  <div class="card">
+   <img src="${item.img||''}" loading="lazy">
+   <div class="body">
+   ${editing?`
+     <label class="upload">📷 رفع صورة
+       <input type="file" accept="image/*" hidden onchange="uploadImage(event,${i})">
+     </label>
+     <input value="${item.name}" placeholder="اسم الصنف" oninput="items[${i}].name=this.value;save()">
+     <input type="number" value="${item.price}" placeholder="السعر" oninput="items[${i}].price=this.value;save()">
+     <input value="${item.cat}" placeholder="القسم" oninput="items[${i}].cat=this.value;save()" onchange="render()">
+     <textarea placeholder="الوصف" oninput="items[${i}].desc=this.value;save()">${item.desc}</textarea>
+     <button class="del" onclick="deleteItem(${i})">🗑️ حذف الصنف</button>
+   `:`
+     <h3>${item.name}</h3>
+     <p class="desc">${item.desc}</p>
+     <div class="price">${item.price} جنيه</div>
+   `}
+   </div>
+  </div>`).join("")}
+  </div>`).join("");
 }
-function addToCart(id){ let found=null; data.sections.forEach(s=>s.items.forEach(it=>{if(it.id==id) found=it;})); let ex=cart.find(c=>c.id==id); if(ex) ex.qty++; else cart.push({id:found.id,name:found.name,price:found.price,qty:1}); save(); go(2); }
-function removeCart(i){ cart.splice(i,1); save(); }
-function clearCart(){ cart=[]; save(); }
-function sendOrder(){ if(cart.length==0) return alert('السلة فاضية'); let name=document.getElementById('custName').value||'زبون'; let phone=document.getElementById('custPhone').value||''; let addr=document.getElementById('custAddr').value||''; let total=0; let msg='طلب جديد من '+name+'\n'; cart.forEach(c=>{ msg+=c.name+' × '+c.qty+' = '+(c.price*c.qty)+' ج\n'; total+=c.price*c.qty; }); msg+='الإجمالي: '+total+' ج\nموبايل: '+phone+'\nالعنوان: '+addr; document.getElementById('logBox').innerText=msg; window.open('https://wa.me/'+data.shop.phone+'?text='+encodeURIComponent(msg),'_blank'); }
-function login(){ if(document.getElementById('passInput').value==data.pass){ document.getElementById('adminArea').style.display='block'; alert('تم الدخول ✅'); } else alert('الرقم غلط'); }
-function saveShop(){ data.shop.name=document.getElementById('inName').value; data.shop.phone=document.getElementById('inPhone').value; data.shop.address=document.getElementById('inAddress').value; save(); alert('تم الحفظ ✅ بس خد بالك: ده بيتحفظ في موبايلك بس، عشان يظهر للناس كلها لازم تعدل من GitHub'); }
-function changePass(){
-  let np=document.getElementById('newPass').value.trim();
-  if(np.length<3) return alert('اكتب رقم سري 3 أرقام على الأقل');
-  data.pass=np; save();
-  document.getElementById('newPass').value='';
-  alert('تم تغيير الرقم السري لـ: '+np+' ✅');
+function addItem(){
+ items.unshift({name:"صنف جديد",price:0,cat:"عام",desc:"اكتب الوصف",img:""});
+ save(); render(); window.scrollTo({top:0,behavior:"smooth"});
 }
-function addSec(){ let n=document.getElementById('newSec').value.trim(); if(!n) return alert('اكتب اسم القسم'); data.sections.push({id:'s'+Date.now(),name:n,items:[]}); save(); }
-function delSec(id){ if(confirm('تحذف القسم؟')){ data.sections=data.sections.filter(s=>s.id!=id); save(); } }
-function saveItem(){ let secId=document.getElementById('inSec').value; let name=document.getElementById('inItemName').value.trim(); let desc=document.getElementById('inItemDesc').value; let price=document.getElementById('inItemPrice').value; if(!name||!price) return alert('اكتب الاسم والسعر'); let sec=data.sections.find(s=>s.id==secId); let editId=document.getElementById('editId').value; if(editId){ data.sections.forEach(s=>s.items=s.items.filter(i=>i.id!=editId)); sec.items.push({id:editId,name,desc,price:Number(price)}); } else sec.items.push({id:'i'+Date.now(),name,desc,price:Number(price)}); document.getElementById('editId').value=''; document.getElementById('inItemName').value=''; document.getElementById('inItemDesc').value=''; document.getElementById('inItemPrice').value=''; save(); alert('تم ✅'); }
-function editItem(secId,itemId){ let sec=data.sections.find(s=>s.id==secId); let it=sec.items.find(i=>i.id==itemId); document.getElementById('inSec').value=secId; document.getElementById('inItemName').value=it.name; document.getElementById('inItemDesc').value=it.desc; document.getElementById('inItemPrice').value=it.price; document.getElementById('editId').value=it.id; alert('عدل ودوس حفظ'); }
-function delItem(secId,itemId){ if(confirm('تحذف الصنف؟')){ let sec=data.sections.find(s=>s.id==secId); sec.items=sec.items.filter(i=>i.id!=itemId); save(); } }
-render();
+function deleteItem(i){
+ if(confirm("تحذف الصنف ده؟")){items.splice(i,1);save();render();}
+}
+applySettings(); render();
 </script>
 </body>
 </html>
