@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المنيو</title>
+<style>
+*{box-sizing:border-box;font-family:Tahoma,Arial}
+body{margin:0;background:var(--bg);color:var(--text)}
+header{text-align:center;padding:20px;background:var(--card)}
+#logo{width:110px;height:110px;border-radius:50%;object-fit:cover;cursor:pointer;border:3px solid var(--main);background:#333}
+h1{margin:10px 0 0;color:var(--main)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:15px;padding:15px}
+.catTitle{color:var(--main);margin:25px 15px 0;font-size:26px;border-bottom:2px solid var(--main);padding-bottom:8px}
+.card{background:var(--card);border-radius:15px;overflow:hidden;padding-bottom:12px}
+.card img{width:100%;height:140px;object-fit:cover;background:#333}
+.body{padding:10px}
+.price{color:var(--main);font-size:20px;font-weight:bold}
+.desc{opacity:.75;font-size:14px}
+input,textarea{width:100%;padding:9px;margin:4px 0;border-radius:8px;border:1px solid #555;background:#111;color:#fff}
+button{border:0;border-radius:20px;padding:11px 18px;font-weight:bold;cursor:pointer}
+#addBtn,#exitBtn{display:none;position:fixed;bottom:15px;z-index:10}
+#addBtn{right:15px;background:#28a745;color:#fff}
+#exitBtn{left:15px;background:var(--main)}
+.del{background:#dc3545;color:#fff;width:100%;margin-top:8px}
+.upload{display:block;background:#007bff;color:#fff;text-align:center;padding:10px;border-radius:8px;margin:6px 0;cursor:pointer;font-weight:bold}
+.cat{color:var(--main);font-size:13px}
+#settings{display:none;background:var(--card);margin:15px;padding:15px;border-radius:15px}
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=color]{height:45px;padding:2px;cursor:pointer}
+.pinBtn{background:var(--main);width:100%;margin-top:8px}
+hr{border-color:#444;margin:20px 0}
+footer{text-align:center;padding:25px 15px 90px;opacity:.7;font-size:14px}
+</style>
+</head>
+<body>
+
+<header>
+<img id="logo" onclick="logoClick()">
+<h1 id="shopName"></h1>
+<p>المنيو</p>
+</header>
+
+<div id="settings">
+<h3>⚙️ إعدادات الصفحة</h3>
+<label class="upload">📷 تغيير اللوجو
+<input type="file" accept="image/*" hidden onchange="uploadLogo(event)">
+</label>
+<input id="nameInput" placeholder="اسم المحل" oninput="settings.name=this.value;saveSettings();applySettings()">
+<div class="colors">
+<label>لون الصفحة<input type="color" id="bgColor" oninput="settings.bg=this.value;saveSettings();applySettings()"></label>
+<label>لون الكروت<input type="color" id="cardColor" oninput="settings.card=this.value;saveSettings();applySettings()"></label>
+<label>اللون الأساسي<input type="color" id="mainColor" oninput="settings.main=this.value;saveSettings();applySettings()"></label>
+<label>لون الخط<input type="color" id="textColor" oninput="settings.text=this.value;saveSettings();applySettings()"></label>
+</div>
+<hr>
+<h3>🔐 تغيير الرقم السري</h3>
+<input type="password" id="oldPin" placeholder="الرقم السري الحالي" inputmode="numeric">
+<input type="password" id="newPin" placeholder="الرقم السري الجديد" inputmode="numeric">
+<input type="password" id="confirmPin" placeholder="اكتب الرقم الجديد تاني" inputmode="numeric">
+<button class="pinBtn" onclick="changePin()">تغيير الرقم السري</button>
+</div>
+
+<div id="grid"></div>
+
+<footer>© جميع حقوق النشر محفوظة لدي مطعم الشيـــــف 2026</footer>
+
+<button id="addBtn" onclick="addItem()">➕ إضافة صنف</button>
+<button id="exitBtn" onclick="exitEdit()">✅ إنهاء التعديل</button>
+
+<script>
+const CLOUD_NAME = "kuobol6j";
+const UPLOAD_PRESET = "menu123";
+
+let items = JSON.parse(localStorage.getItem("menu")) || [
+ {name:"شاي",price:15,cat:"مشروبات",desc:"شاي ساخن",img:""},
+ {name:"برجر",price:90,cat:"أكلات",desc:"برجر لحم",img:""}
+];
+let settings = JSON.parse(localStorage.getItem("settings")) || {
+ name:"اسم المحل", logo:"", pin:"1234",
+ bg:"#111111", card:"#222222", main:"#f5b301", text:"#ffffff"
+};
+if(!settings.pin) settings.pin="1234";
+let editing=false, clicks=0, timer;
+
+function applySettings(){
+ document.documentElement.style.setProperty("--bg",settings.bg);
+ document.documentElement.style.setProperty("--card",settings.card);
+ document.documentElement.style.setProperty("--main",settings.main);
+ document.documentElement.style.setProperty("--text",settings.text);
+ shopName.textContent=settings.name;
+ logo.src=settings.logo;
+ nameInput.value=settings.name;
+ bgColor.value=settings.bg; cardColor.value=settings.card;
+ mainColor.value=settings.main; textColor.value=settings.text;
+}
+function saveSettings(){localStorage.setItem("settings",JSON.stringify(settings));}
+function save(){localStorage.setItem("menu",JSON.stringify(items));}
+
+function changePin(){
+ if(oldPin.value!==settings.pin) return alert("الرقم السري الحالي غلط ❌");
+ if(newPin.value.length<4) return alert("الرقم الجديد لازم 4 أرقام على الأقل");
+ if(newPin.value!==confirmPin.value) return alert("الرقم الجديد مش زي التأكيد ❌");
+ settings.pin=newPin.value; saveSettings();
+ oldPin.value=newPin.value=confirmPin.value="";
+ alert("تم تغيير الرقم السري ✅");
+}
+
+function logoClick(){
+ if(editing)return;
+ clicks++; clearTimeout(timer);
+ timer=setTimeout(()=>clicks=0,2000);
+ if(clicks>=5){
+  clicks=0;
+  let code=prompt("🔐 ادخل الرقم السري");
+  if(code===settings.pin){
+   editing=true;
+   addBtn.style.display="block"; exitBtn.style.display="block";
+   document.getElementById("settings").style.display="block";
+   render(); alert("وضع التعديل اشتغل ✅");
+  }else if(code!==null) alert("الرقم السري غلط ❌");
+ }
+}
+function exitEdit(){
+ editing=false;
+ addBtn.style.display="none"; exitBtn.style.display="none";
+ document.getElementById("settings").style.display="none";
+ render();
+}
+
+async function uploadToCloudinary(file){
+ let form=new FormData();
+ form.append("file",file);
+ form.append("upload_preset",UPLOAD_PRESET);
+ let res=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,{method:"POST",body:form});
+ let data=await res.json();
+ if(!data.secure_url) throw new Error(data.error?.message||"فشل الرفع");
+ return data.secure_url.replace("/upload/","/upload/w_800,q_auto,f_auto/");
+}
+async function uploadLogo(event){
+ let file=event.target.files[0]; if(!file)return;
+ try{
+  settings.logo=await uploadToCloudinary(file);
+  saveSettings(); applySettings(); alert("تم تغيير اللوجو ✅");
+ }catch(e){alert("حصلت مشكلة: "+e.message);}
+}
+async function uploadImage(event,i){
+ let file=event.target.files[0]; if(!file)return;
+ event.target.parentElement.textContent="⏳ جاري الرفع...";
+ try{
+  items[i].img=await uploadToCloudinary(file);
+  save(); render(); alert("تم رفع الصورة ✅");
+ }catch(e){alert("حصلت مشكلة: "+e.message); render();}
+}
+
+function render(){
+ let cats=[...new Set(items.map(item=>item.cat||"عام"))];
+ document.getElementById("grid").innerHTML=cats.map(cat=>`
+  <h2 class="catTitle">${cat}</h2>
+  <div class="grid">
+  ${items.map((item,i)=>({item,i})).filter(x=>(x.item.cat||"عام")===cat).map(({item,i})=>`
+  <div class="card">
+   <img src="${item.img||''}" loading="lazy">
+   <div class="body">
+   ${editing?`
+     <label class="upload">📷 رفع صورة
+       <input type="file" accept="image/*" hidden onchange="uploadImage(event,${i})">
+     </label>
+     <input value="${item.name}" placeholder="اسم الصنف" oninput="items[${i}].name=this.value;save()">
+     <input type="number" value="${item.price}" placeholder="السعر" oninput="items[${i}].price=this.value;save()">
+     <input value="${item.cat}" placeholder="القسم" oninput="items[${i}].cat=this.value;save()" onchange="render()">
+     <textarea placeholder="الوصف" oninput="items[${i}].desc=this.value;save()">${item.desc}</textarea>
+     <button class="del" onclick="deleteItem(${i})">🗑️ حذف الصنف</button>
+   `:`
+     <h3>${item.name}</h3>
+     <p class="desc">${item.desc}</p>
+     <div class="price">${item.price} جنيه</div>
+   `}
+   </div>
+  </div>`).join("")}
+  </div>`).join("");
+}
+function addItem(){
+ items.unshift({name:"صنف جديد",price:0,cat:"عام",desc:"اكتب الوصف",img:""});
+ save(); render(); window.scrollTo({top:0,behavior:"smooth"});
+}
+function deleteItem(i){
+ if(confirm("تحذف الصنف ده؟")){items.splice(i,1);save();render();}
+}
+applySettings(); render();
+</script>
+</body>
+</html>
